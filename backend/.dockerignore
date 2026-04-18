@@ -1,0 +1,13 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+*.egg-info/
+.git/
+.gitignore
+src/db.sqlite3
+src/media/
+src/chroma_db/
+src/staticfiles/

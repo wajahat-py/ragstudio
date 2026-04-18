@@ -1,0 +1,56 @@
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file: ./backend/.env
+    depends_on:
+      - redis
+    volumes:
+      - backend_data:/app/media
+      - backend_chroma:/app/chroma_db
+      - backend_db:/app/db
+
+  worker:
+    build: ./backend
+    command: celery -A config worker -l INFO -P threads
+    restart: unless-stopped
+    env_file: ./backend/.env
+    depends_on:
+      - redis
+      - backend
+    volumes:
+      - backend_data:/app/media
+      - backend_chroma:/app/chroma_db
+      - backend_db:/app/db
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_BACKEND_URL: ${NEXT_PUBLIC_BACKEND_URL:-http://backend:8000}
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXTAUTH_URL=${NEXTAUTH_URL:-http://localhost:3000}
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
+      - GOOGLE_CLIENT_ID_AUTH=${GOOGLE_CLIENT_ID_AUTH}
+      - GOOGLE_CLIENT_SECRET_AUTH=${GOOGLE_CLIENT_SECRET_AUTH}
+      - NEXT_PUBLIC_BACKEND_URL=${NEXT_PUBLIC_BACKEND_URL:-http://backend:8000}
+      - BACKEND_INTERNAL_URL=http://backend:8000
+      - NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY}
+    depends_on:
+      - backend
+
+volumes:
+  backend_data:
+  backend_chroma:
+  backend_db:

@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── Brand: Cobalt (replaces generic indigo) ────────────────────────────── */
+  --color-primary-50:  #EBF3FF;
+  --color-primary-100: #D6E7FF;
+  --color-primary-200: #AECEFF;
+  --color-primary-300: #7DB3FF;
+  --color-primary-400: #4D95FF;
+  --color-primary-500: #1F76FF;
+  --color-primary-600: #0062D3;
+  --color-primary-700: #004EA8;
+  --color-primary-800: #003B7E;
+  --color-primary-900: #002855;
+
+  /* ── Slate: Warm-tinted (replaces cold zinc grays) ─────────────────────── */
+  --color-slate-50:  #F7F6F1;
+  --color-slate-100: #F0EEE8;
+  --color-slate-200: #E5E2DB;
+  --color-slate-300: #CCCAC4;
+  --color-slate-400: #A8A5A0;
+  --color-slate-500: #706D66;
+  --color-slate-600: #524F49;
+  --color-slate-700: #3A3835;
+  --color-slate-800: #252320;
+  --color-slate-900: #1C1917;
+  --color-slate-950: #0F0F0D;
+
+  /* ── Semantic surface tokens ────────────────────────────────────────────── */
+  --color-background: #F7F6F1;
+  --color-foreground: #1C1917;
+
+  /* ── Fonts ──────────────────────────────────────────────────────────────── */
+  --font-sans:    var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
+  --font-heading: var(--font-syne), "Syne", system-ui, sans-serif;
+  --font-mono:    ui-monospace, "SFMono-Regular", "JetBrains Mono", monospace;
+
+  /* ── Emerald (success) ──────────────────────────────────────────────────── */
+  --color-emerald-50:  #ECFDF5;
+  --color-emerald-100: #D1FAE5;
+  --color-emerald-200: #A7F3D0;
+  --color-emerald-500: #10B981;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+
+  /* ── Amber (warning) ────────────────────────────────────────────────────── */
+  --color-amber-50:  #FFFBEB;
+  --color-amber-100: #FEF3C7;
+  --color-amber-200: #FDE68A;
+  --color-amber-400: #FBBF24;
+  --color-amber-500: #F59E0B;
+  --color-amber-600: #D97706;
+  --color-amber-700: #B45309;
+
+  /* ── Red (error) ────────────────────────────────────────────────────────── */
+  --color-red-50:  #FEF2F2;
+  --color-red-100: #FEE2E2;
+  --color-red-400: #F87171;
+  --color-red-500: #EF4444;
+  --color-red-600: #DC2626;
+  --color-red-700: #B91C1C;
+
+  /* ── Violet (plan badge, special) ──────────────────────────────────────── */
+  --color-violet-50:  #F5F3FF;
+  --color-violet-100: #EDE9FE;
+  --color-violet-600: #7C3AED;
+  --color-violet-700: #6D28D9;
+
+  /* ── Green (quick utility) ──────────────────────────────────────────────── */
+  --color-green-50:  #F0FDF4;
+  --color-green-100: #DCFCE7;
+  --color-green-200: #BBF7D0;
+  --color-green-600: #16A34A;
+  --color-green-700: #15803D;
+}
+
+/* ── Base reset & globals ───────────────────────────────────────────────────── */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: #F7F6F1;
+    color: #1C1917;
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    background-color: rgba(0, 98, 211, 0.14);
+    color: #004EA8;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0062D3;
+    outline-offset: 2px;
+  }
+
+  :focus:not(:focus-visible) { outline: none; }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #CCCAC4; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #A8A5A0; }
+}
+
+/* ── Reusable component classes ─────────────────────────────────────────────── */
+@layer components {
+
+  /* Buttons */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-primary-700 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 transition-all hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-ghost-dark {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-slate-700 px-5 py-2.5 text-sm font-semibold text-slate-300 transition-all hover:border-slate-500 hover:text-white active:scale-[0.98];
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-red-700 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  /* Cards */
+  .card {
+    @apply rounded-xl border border-slate-200 bg-white;
+  }
+  .card-dark {
+    @apply rounded-xl border border-slate-700/60 bg-slate-800/60;
+  }
+
+  /* Inputs */
+  .input-field {
+    @apply block w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 transition-all focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20;
+  }
+  .input-error {
+    @apply border-red-400 focus:border-red-500 focus:ring-red-500/20;
+  }
+
+  /* Labels */
+  .label {
+    @apply block text-[13px] font-medium text-slate-700 mb-1.5;
+  }
+
+  /* Section */
+  .section-pad { @apply py-20 md:py-28; }
+  .content-width { @apply mx-auto max-w-5xl px-6; }
+  .content-width-lg { @apply mx-auto max-w-6xl px-6; }
+
+  /* Feature tag */
+  .tag {
+    @apply inline-flex items-center gap-1.5 rounded border border-slate-200 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500;
+  }
+  .tag-cobalt {
+    @apply inline-flex items-center gap-1.5 rounded border border-primary-200 bg-primary-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-primary-700;
+  }
+}
