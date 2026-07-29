@@ -162,6 +162,3 @@ Feel free to open issues or PRs. This is an active project and I'm always lookin
 
 MIT – feel free to use this for your own projects or as a starting point.
 
----
-
-Built with ❤️ for teams that need smarter document handling
