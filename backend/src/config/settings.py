@@ -106,9 +106,17 @@ CORS_ALLOWED_ORIGINS = config(
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_HEADERS = list(default_headers) + ['x-workspace-id']
 
+# Disable CSRF for API requests (rely on JWT auth instead)
+CSRF_TRUSTED_ORIGINS = config(
+    'CSRF_TRUSTED_ORIGINS',
+    default='http://localhost:3000,http://127.0.0.1:3000',
+    cast=Csv(),
+)
+
 # Only apply corsheaders to the authenticated API — widget endpoints manage
 # their own permissive CORS headers so they can be embedded on any website.
-CORS_URLS_REGEX = r'^/api/(?!widget/).*$'
+# Updated regex to properly exclude widget and SSE endpoints
+CORS_URLS_REGEX = r'^/api/(?!widget/|sse/).*$'
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (

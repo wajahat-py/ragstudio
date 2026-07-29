@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSession, signOut } from "next-auth/react";
+import { useAuth } from "@/lib/use-auth";
 import {
     LayoutDashboard, FolderKanban, LogOut,
     Settings, Users, User,
@@ -76,11 +76,11 @@ function MobileNavLink({
 
 export default function Sidebar() {
     const pathname = usePathname();
-    const { data: session } = useSession();
+    const { user, logout } = useAuth();
     const { workspace, role } = useWorkspace();
 
-    const userName  = session?.user?.name ?? "";
-    const userEmail = session?.user?.email ?? "";
+    const userName  = user?.name ?? user?.full_name ?? "";
+    const userEmail = user?.email ?? "";
     const initials  = userName ? getInitials(userName) : "?";
 
     return (
@@ -92,12 +92,12 @@ export default function Sidebar() {
                     {/* Logo */}
                     <div className="flex h-14 items-center border-b border-slate-200 px-4 shrink-0">
                         <Link href="/" className="flex items-center gap-2.5">
-                            <div className="flex h-6 w-6 items-center justify-center rounded bg-primary-600">
-                                <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
+                            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary-600">
+                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                                     <path d="M2 4h4v2H2V4zm0 4h8v2H2V8zm6-4h4v2H8V4z" fill="white" />
                                 </svg>
                             </div>
-                            <span className="font-heading text-[14px] font-bold tracking-tight text-slate-900">RAG Studio</span>
+                            <span className="font-heading text-[15px] font-bold tracking-tight text-slate-900">RAG Studio</span>
                         </Link>
                     </div>
 
@@ -151,7 +151,7 @@ export default function Sidebar() {
                         </Link>
 
                         <button
-                            onClick={() => signOut({ callbackUrl: "/login" })}
+                            onClick={logout}
                             className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-[12px] text-slate-400 transition-all hover:bg-red-50 hover:text-red-600"
                         >
                             <LogOut size={13} />
@@ -172,7 +172,7 @@ export default function Sidebar() {
                     ))}
                     <MobileNavLink href="/profile" label="Profile" icon={User} active={pathname === "/profile"} />
                     <button
-                        onClick={() => signOut({ callbackUrl: "/login" })}
+                        onClick={logout}
                         className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-[10px] font-medium text-slate-500 transition-colors hover:text-red-600 rounded-md"
                     >
                         <LogOut size={16} className="text-slate-400" />

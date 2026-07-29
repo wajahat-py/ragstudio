@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useAuth } from "@/lib/use-auth";
 import Link from "next/link";
 import {
     Bot, FileText, MessageSquare, Loader2, Plus,
@@ -48,7 +48,7 @@ function StatCard({
 }
 
 export default function DashboardPage() {
-    const { status } = useSession();
+    const { status } = useAuth();
     const router = useRouter();
     const { workspace, isLoading: wsLoading } = useWorkspace();
     const [projects, setProjects] = useState<Project[]>([]);

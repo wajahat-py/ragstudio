@@ -1,6 +1,5 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import GoogleProvider from "next-auth/providers/google";
 import type { JWT } from "next-auth/jwt";
 
 const backendUrl =
@@ -33,46 +32,65 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
 
 export const authOptions: NextAuthOptions = {
     providers: [
-        GoogleProvider({
-            clientId: process.env.GOOGLE_CLIENT_ID_AUTH!,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET_AUTH!,
-            authorization: {
-                params: { prompt: "select_account", access_type: "online", response_type: "code" },
-            },
-        }),
-
         CredentialsProvider({
-            name: "Credentials",
-            credentials: {
-                email: { label: "Email", type: "email" },
-                password: { label: "Password", type: "password" },
-            },
-            async authorize(credentials) {
-                if (!credentials?.email || !credentials?.password) return null;
+            id: "demo-login",
+            name: "Demo",
+            credentials: {},
+            async authorize() {
+                console.log("🔐 Demo login authorize called");
+                console.log("🌐 Backend URL:", backendUrl);
+
                 try {
-                    const tokenRes = await fetch(`${backendUrl}/api/auth/login/`, {
+                    const tokenRes = await fetch(`${backendUrl}/api/auth/demo-login/`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ email: credentials.email, password: credentials.password }),
+                        body: JSON.stringify({}),
                     });
-                    if (!tokenRes.ok) return null;
+
+                    console.log("📡 Backend response status:", tokenRes.status);
+
+                    if (!tokenRes.ok) {
+                        console.error("❌ Backend token request failed");
+                        return null;
+                    }
+
                     const tokenData = await tokenRes.json();
-                    if (!tokenData?.access || !tokenData?.refresh) return null;
+                    console.log("✅ Token data received:", {
+                        hasAccess: !!tokenData.access,
+                        hasRefresh: !!tokenData.refresh,
+                        isDemo: tokenData.is_demo
+                    });
+
+                    if (!tokenData?.access || !tokenData?.refresh) {
+                        console.error("❌ Missing tokens in response");
+                        return null;
+                    }
 
                     const userRes = await fetch(`${backendUrl}/api/auth/me/`, {
                         headers: { Authorization: `Bearer ${tokenData.access}` },
                     });
-                    if (!userRes.ok) return null;
+
+                    console.log("📡 User data response status:", userRes.status);
+
+                    if (!userRes.ok) {
+                        console.error("❌ User data request failed");
+                        return null;
+                    }
+
                     const user = await userRes.json();
+                    console.log("✅ User data received:", user.email);
 
                     return {
                         id: String(user.id),
-                        name: user.full_name || user.first_name || user.email,
+                        name: user.full_name || user.first_name || "Demo User",
                         email: user.email,
                         accessToken: tokenData.access,
                         refreshToken: tokenData.refresh,
+                        isDemo: true,
+                        sessionId: tokenData.session_id,
                     };
-                } catch {
+                } catch (error) {
+                    console.error("❌ Demo login error:", error);
                     return null;
                 }
             },
@@ -80,39 +98,16 @@ export const authOptions: NextAuthOptions = {
     ],
 
     callbacks: {
-        async jwt({ token, user, account }) {
-            if (account?.provider === "google") {
-                const idToken = account.id_token;
-                if (!idToken) return { ...token, error: "GoogleAuthError" };
-                try {
-                    const res = await fetch(`${backendUrl}/api/auth/google/`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ id_token: idToken }),
-                    });
-                    if (!res.ok) {
-                        const err = await res.json().catch(() => ({}));
-                        return { ...token, error: (err as { detail?: string }).detail || "GoogleAuthError" };
-                    }
-                    const data = await res.json();
-                    return {
-                        ...token,
-                        accessToken: data.access,
-                        refreshToken: data.refresh,
-                        accessTokenExpiry: Date.now() + ACCESS_TOKEN_LIFETIME_MS,
-                        error: undefined,
-                    };
-                } catch {
-                    return { ...token, error: "GoogleAuthError" };
-                }
-            }
-
+        async jwt({ token, user }) {
             if (user) {
+                console.log("🔑 JWT callback - new user:", user.email);
                 return {
                     ...token,
                     accessToken: (user as { accessToken?: string }).accessToken,
                     refreshToken: (user as { refreshToken?: string }).refreshToken,
                     accessTokenExpiry: Date.now() + ACCESS_TOKEN_LIFETIME_MS,
+                    isDemo: (user as { isDemo?: boolean }).isDemo || false,
+                    sessionId: (user as { sessionId?: string }).sessionId,
                 };
             }
 
@@ -126,6 +121,8 @@ export const authOptions: NextAuthOptions = {
         async session({ session, token }) {
             session.accessToken = token.accessToken as string;
             session.error = token.error as string | undefined;
+            session.isDemo = token.isDemo as boolean;
+            session.sessionId = token.sessionId as string | undefined;
             return session;
         },
     },
@@ -133,4 +130,5 @@ export const authOptions: NextAuthOptions = {
     pages: { signIn: "/login", error: "/login" },
     session: { strategy: "jwt" },
     secret: process.env.NEXTAUTH_SECRET,
+    debug: true, // Enable debug mode for troubleshooting
 };

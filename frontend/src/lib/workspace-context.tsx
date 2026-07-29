@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { useSession } from "next-auth/react";
+import { useAuth } from "@/lib/use-auth";
 import { workspaceStore } from "@/lib/workspace-store";
 import { api } from "@/services/api";
 import type { Workspace, MyMembership, WorkspaceRole } from "@/types/workspace";
@@ -38,7 +38,7 @@ function derivePerms(role: WorkspaceRole | null) {
 }
 
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
-    const { data: session, status } = useSession();
+    const { status, accessToken } = useAuth();
     const [workspace, setWorkspace] = useState<Workspace | null>(null);
     const [membership, setMembership] = useState<MyMembership | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -50,7 +50,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     const refresh = useCallback(async () => {
-        if (!session?.accessToken) {
+        if (!accessToken) {
             clearState();
             setIsLoading(false);
             return;
@@ -69,7 +69,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         } finally {
             setIsLoading(false);
         }
-    }, [clearState, session?.accessToken]);
+    }, [clearState, accessToken]);
 
     useEffect(() => {
         if (status === "loading") return;

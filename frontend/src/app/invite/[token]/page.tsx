@@ -166,8 +166,8 @@ export default function InvitePage() {
                                     </button>
                                     <p className="text-center text-[12px] text-slate-400">
                                         Don&apos;t have an account?{" "}
-                                        <Link href={`/register?invite=${token}`} className="text-primary-600 hover:text-primary-700 font-medium">
-                                            Create one
+                                        <Link href={`/login`} className="text-primary-600 hover:text-primary-700 font-medium">
+                                            Sign in
                                         </Link>
                                     </p>
                                 </div>

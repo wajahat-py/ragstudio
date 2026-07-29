@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useAuth } from "@/lib/use-auth";
 import { motion, AnimatePresence } from "framer-motion";
 import {
     Plus, Search, Bot, Loader2, X, ChevronRight,
@@ -787,7 +787,7 @@ function EmptyState({ onNew }: { onNew: () => void }) {
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function ProjectsPage() {
-    const { status } = useSession();
+    const { status } = useAuth();
     const router = useRouter();
 
     const [projects, setProjects] = useState<Project[]>([]);

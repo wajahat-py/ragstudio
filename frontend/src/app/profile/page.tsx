@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useAuth } from "@/lib/use-auth";
 import { motion } from "framer-motion";
 import {
     Loader2, Save, Mail, User, Building2, KeyRound,
@@ -59,7 +59,7 @@ function Section({ title, description, children }: { title: string; description?
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function ProfilePage() {
-    const { status } = useSession();
+    const { status } = useAuth();
     const router = useRouter();
 
     const [profile, setProfile] = useState<UserProfile | null>(null);

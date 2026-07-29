@@ -8,7 +8,7 @@ import React, {
 } from "react";
 import ReactMarkdown from "react-markdown";
 import { useParams, useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useAuth } from "@/lib/use-auth";
 import { motion, AnimatePresence } from "framer-motion";
 import {
     ArrowLeft,
@@ -3464,7 +3464,7 @@ function EvalCaseResultRow({
 type Tab = "knowledge" | "chat" | "embed" | "analytics" | "eval" | "settings";
 
 export default function ProjectWorkspacePage() {
-    const { status } = useSession();
+    const { status } = useAuth();
     const router = useRouter();
     const params = useParams();
     const projectId = Number(params.id);

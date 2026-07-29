@@ -1,0 +1,11 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      args:
+        TMPFS_SIZE: 4G
+  worker:
+    build:
+      context: ./backend
+      args:
+        TMPFS_SIZE: 4G

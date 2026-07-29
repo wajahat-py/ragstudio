@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useAuth } from "@/lib/use-auth";
 import { AnimatePresence, motion } from "framer-motion";
 import {
     Users, Loader2, Mail, X, Trash2, AlertTriangle,
@@ -207,7 +207,7 @@ function RemoveMemberModal({
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function TeamPage() {
-    const { status, data: session } = useSession();
+    const { status, user } = useAuth();
     const router = useRouter();
     const { workspace, role, canInvite, isLoading: wsLoading, refresh: refreshWs } = useWorkspace();
 
@@ -300,7 +300,7 @@ export default function TeamPage() {
         const removed = members.find(m => m.id === membershipId);
         setMembers(prev => prev.filter(m => m.id !== membershipId));
         void refreshWs();
-        if (removed && removed.user.email === session?.user?.email) {
+        if (removed && removed.user.email === user?.email) {
             router.replace("/dashboard");
         }
     };
@@ -314,7 +314,7 @@ export default function TeamPage() {
     }
     if (status !== "authenticated") return null;
 
-    const myEmail = session?.user?.email ?? "";
+    const myEmail = user?.email ?? "";
     const isOwner = role === "owner";
     const plan = workspace?.plan ?? "free";
     const seatLimit = SEAT_LIMITS[plan];

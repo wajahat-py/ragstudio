@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Check, ArrowRight, Zap, Building2, ChevronRight, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { useSession } from "next-auth/react";
+import { useAuth } from "@/lib/use-auth";
 import ContactSalesModal from "@/components/ContactSalesModal";
 import { api } from "@/services/api";
 
@@ -66,11 +66,11 @@ export default function PricingPage() {
     const [salesOpen, setSalesOpen] = useState(false);
     const [upgrading, setUpgrading] = useState(false);
     const [openFaq, setOpenFaq] = useState<number | null>(null);
-    const { data: session } = useSession();
+    const { isAuthenticated } = useAuth();
     const router = useRouter();
 
     async function handleUpgrade() {
-        if (!session) { router.push("/register?plan=pro"); return; }
+        if (!isAuthenticated) { router.push("/login"); return; }
         setUpgrading(true);
         try {
             const res = await api.post<{ url: string }>("/api/billing/create-checkout-session/");
@@ -135,8 +135,8 @@ export default function PricingPage() {
                                     </li>
                                 ))}
                             </ul>
-                            <Link href="/register?plan=free" className="block text-center bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-md text-[13px] transition-colors">
-                                Get started free
+                            <Link href="/login" className="block text-center bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-md text-[13px] transition-colors">
+                                Start Free Demo
                             </Link>
                         </motion.div>
 
@@ -176,7 +176,7 @@ export default function PricingPage() {
                             >
                                 {upgrading
                                     ? <><Loader2 size={14} className="animate-spin" />Redirecting…</>
-                                    : <>{session ? "Upgrade to Pro" : "Get started"}<ArrowRight size={13} /></>}
+                                    : <>{isAuthenticated ? "Upgrade to Pro" : "Get started"}<ArrowRight size={13} /></>}
                             </button>
                         </motion.div>
 
@@ -277,8 +277,8 @@ export default function PricingPage() {
                     <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
                         <h2 className="font-heading text-4xl font-bold text-white tracking-tight mb-4">Start building today.</h2>
                         <p className="text-[15px] text-slate-300 mb-8">Free plan. No credit card. No time limit.</p>
-                        <Link href="/register" className="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold px-7 py-3.5 rounded-md transition-all text-[14px]">
-                            Get started free <ArrowRight size={15} />
+                        <Link href="/login" className="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold px-7 py-3.5 rounded-md transition-all text-[14px]">
+                            Start Free Demo <ArrowRight size={15} />
                         </Link>
                     </motion.div>
                 </div>

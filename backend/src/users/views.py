@@ -18,7 +18,7 @@ from .email import (
     send_password_reset_email,
     send_verification_email,
 )
-from .models import PasswordResetToken, PendingRegistration
+from .models import DemoUserSession, PasswordResetToken, PendingRegistration
 from .serializers import (
     ForgotPasswordSerializer,
     ProfileUpdateSerializer,
@@ -415,6 +415,68 @@ class ResetPasswordView(APIView):
         return Response({'detail': 'Password reset successfully. You can now sign in.'})
 
 
+class DemoLoginView(APIView):
+    """POST /api/auth/demo-login/ — create demo user with temporary session"""
+
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        import random
+        session_id = uuid.uuid4()
+
+        # Create a demo user with a random email
+        random_num = random.randint(10000, 99999)
+        demo_email = f"demo_user_{random_num}@ragstudio.demo"
+        demo_name = f"Demo User {random_num}"
+
+        # Create or get demo user
+        user, created = User.objects.get_or_create(
+            email=demo_email,
+            defaults={
+                'username': demo_email,
+                'first_name': 'Demo',
+                'last_name': f'User {random_num}',
+                'is_demo_user': True,
+                'demo_session_id': session_id,
+                'auth_provider': User.AuthProvider.EMAIL,
+            }
+        )
+
+        # Update session if user existed
+        if not created:
+            user.demo_session_id = session_id
+            user.save(update_fields=['demo_session_id'])
+
+        # Create or update demo session tracking
+        demo_session, _ = DemoUserSession.objects.get_or_create(
+            session_id=session_id,
+            defaults={
+                'email': None,
+                'name': 'Demo User',
+                'company': '',
+            }
+        )
+        demo_session.update_activity()
+
+        # Create workspace for demo user if needed
+        _bootstrap_personal_workspace(user, intended_plan='demo')
+
+        # Generate tokens
+        tokens = get_tokens_for_user(user)
+
+        response = Response({
+            'access': tokens['access'],
+            'refresh': tokens['refresh'],
+            'user': UserSerializer(user).data,
+            'is_demo': True,
+            'session_id': str(session_id),
+        })
+        _set_refresh_cookie(response, tokens['refresh'])
+
+        logger.info('Demo login created: session=%s, user=%s', session_id, demo_email)
+        return response
+
+
 class ContactSalesView(APIView):
     """POST /api/auth/contact-sales/"""
 
@@ -425,6 +487,7 @@ class ContactSalesView(APIView):
         email = request.data.get('email', '').strip()
         company = request.data.get('company', '').strip()
         message = request.data.get('message', '').strip()
+        session_id = request.data.get('session_id', '').strip()
 
         if not name:
             return Response({'detail': 'Name is required.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -433,6 +496,20 @@ class ContactSalesView(APIView):
 
         try:
             send_contact_sales_email(name, email, company, message)
+
+            # Update demo session if provided
+            if session_id:
+                try:
+                    demo_session = DemoUserSession.objects.get(session_id=uuid.UUID(session_id))
+                    demo_session.email = email
+                    demo_session.name = name
+                    demo_session.company = company
+                    demo_session.contact_requested = True
+                    demo_session.save(update_fields=['email', 'name', 'company', 'contact_requested'])
+                    logger.info('Demo session updated with contact info: %s', session_id)
+                except (DemoUserSession.DoesNotExist, ValueError):
+                    logger.warning('Invalid demo session ID on contact form: %s', session_id)
+
         except Exception:
             return Response(
                 {'detail': 'Could not send your message. Please try again.'},

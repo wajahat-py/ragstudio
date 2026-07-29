@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 
 const APP_ROUTES  = ["/dashboard", "/projects", "/settings", "/profile", "/billing", "/invite"];
-const AUTH_ROUTES = ["/login", "/register", "/forgot-password", "/reset-password", "/verify-email"];
+const AUTH_ROUTES = ["/login", "/forgot-password", "/reset-password", "/verify-email"];
 
 export default function Footer() {
     const pathname = usePathname();
@@ -22,7 +22,7 @@ export default function Footer() {
                     {/* Brand */}
                     <div className="flex-1">
                         <Link href="/" className="flex items-center gap-2.5 mb-5">
-                            <div className="w-7 h-7 rounded bg-primary-600 flex items-center justify-center">
+                            <div className="w-7 h-7 rounded-md bg-primary-600 flex items-center justify-center">
                                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                                     <path d="M2 4h4v2H2V4zm0 4h8v2H2V8zm6-4h4v2H8V4z" fill="white" />
                                 </svg>
@@ -33,10 +33,10 @@ export default function Footer() {
                             Built to fix RAG failures — weak retrieval, missing evaluation, and zero debugging visibility.
                         </p>
                         <Link
-                            href="/register"
+                            href="/login"
                             className="inline-flex items-center gap-2 text-[13px] font-semibold bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-md transition-colors"
                         >
-                            Start fixing your RAG pipeline <ArrowRight size={13} />
+                            Start Free Demo <ArrowRight size={13} />
                         </Link>
                     </div>
 
@@ -47,7 +47,6 @@ export default function Footer() {
                             {[
                                 { name: "Features", href: "/features" },
                                 { name: "Pricing",  href: "/pricing"  },
-                                { name: "Sign up",  href: "/register" },
                                 { name: "Log in",   href: "/login"    },
                             ].map((l) => (
                                 <li key={l.href}>

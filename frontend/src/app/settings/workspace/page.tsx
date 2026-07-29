@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useAuth } from "@/lib/use-auth";
 import { AnimatePresence, motion } from "framer-motion";
 import {
     Loader2, Save, AlertTriangle, Zap, Star, Building2,
@@ -115,7 +115,7 @@ function DeleteWorkspaceModal({
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function WorkspaceSettingsPage() {
-    const { status } = useSession();
+    const { status } = useAuth();
     const router = useRouter();
     const { workspace, role, canEdit, isLoading: wsLoading, refresh: refreshWs } = useWorkspace();
 

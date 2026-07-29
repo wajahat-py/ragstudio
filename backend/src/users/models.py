@@ -26,6 +26,10 @@ class User(AbstractUser):
     )
     google_id = models.CharField(max_length=255, null=True, blank=True, unique=True)
 
+    # Demo user tracking
+    is_demo_user = models.BooleanField(default=False)
+    demo_session_id = models.UUIDField(null=True, blank=True, unique=True)
+
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['username', 'first_name']
 
@@ -72,3 +76,29 @@ class PendingRegistration(models.Model):
 
     def __str__(self):
         return f'PendingRegistration({self.email})'
+
+
+class DemoUserSession(models.Model):
+    """
+    Tracks demo user sessions for lead capture and analytics.
+    Links demo users to contact form submissions and activity data.
+    """
+    session_id = models.UUIDField(unique=True, default=uuid.uuid4)
+    email = models.EmailField(blank=True, null=True)
+    name = models.CharField(max_length=150, blank=True)
+    company = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_activity = models.DateTimeField(auto_now_add=True)
+    contact_requested = models.BooleanField(default=False)
+    projects_created = models.IntegerField(default=0)
+    documents_uploaded = models.IntegerField(default=0)
+    queries_run = models.IntegerField(default=0)
+
+    def __str__(self):
+        return f'DemoUserSession({self.session_id})'
+
+    def update_activity(self):
+        """Update last activity timestamp."""
+        from django.utils import timezone
+        self.last_activity = timezone.now()
+        self.save(update_fields=['last_activity'])

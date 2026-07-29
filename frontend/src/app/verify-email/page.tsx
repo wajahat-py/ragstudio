@@ -107,8 +107,8 @@ function VerifyEmailInner() {
                             >
                                 Sign in
                             </Link>
-                            <Link href="/register" className="text-sm text-slate-500 hover:text-slate-700 transition-colors">
-                                Create a new account
+                            <Link href="/login" className="text-sm text-slate-500 hover:text-slate-700 transition-colors">
+                                Go to login
                             </Link>
                         </div>
                     </>
